@@ -1,4 +1,4 @@
-## Unreleased
+## 1.5.2
 
 - Fix (Android, regression in 1.5.1): after the widget opened, the host app's own
   `flutter_secure_storage` calls with default options read and wrote the widget's preferences
