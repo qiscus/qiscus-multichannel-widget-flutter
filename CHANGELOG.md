@@ -1,4 +1,4 @@
-# Unreleased
+## 1.6.1
 
 - Fix (sessional apps): when an agent resolves the room while the chat screen is open, the widget
   now hides the message form and shows a **Start New Chat** button that calls `initiateChat()`,
