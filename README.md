@@ -94,6 +94,30 @@ QMultichannelConsumer(
 ),
 ```
 
+### Secure storage (Android)
+
+The widget keeps its chat session in `flutter_secure_storage`, the same plugin
+your app may already use. On Android it uses the plugin defaults unless you pass
+`secureStorageAndroidOptions`. If your app uses `flutter_secure_storage` with
+non-default Android options, pass the **same** options to the widget:
+
+```dart
+QMultichannelProvider(
+  appId: appId,
+  secureStorageAndroidOptions: const AndroidOptions(
+    encryptedSharedPreferences: true,
+  ),
+  builder: (context) => MaterialApp(home: _buildNavigator()),
+);
+```
+
+Why: on `flutter_secure_storage` 9.x every call with
+`encryptedSharedPreferences: true` moves all default-mode entries into the
+encrypted store. If your app uses encrypted mode and the widget does not, the
+widget loses its session and starts a new chat each time. Do not give the widget
+a different `sharedPreferencesName` or `preferencesKeyPrefix` than your app:
+on 9.x those values are shared by every caller in the app.
+
 ### Share Location
 
 Customers can share a location from the attachment menu (**Image**, **File**,

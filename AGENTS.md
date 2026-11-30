@@ -77,3 +77,23 @@ Rules:
   (e.g. `mt*.google.com`); only the Map Tiles API with the client's key.
 - Never log API keys or SDK tokens.
 - Keep `flutter_map` code working on both 7.x and 8.x, and `geocoding` < 5.
+
+### Secure storage (Android)
+
+The chat session (`Qiscus_Key:<appId>:<channelId>:<userId>`) lives in
+upstream `flutter_secure_storage` (`>=9.2.4 <11`), the same plugin instance the
+host app uses. `encSharedPreferenceProvider` in
+`lib/src/providers/shared_preference_provider.dart` builds it from
+`secureStorageAndroidOptionsProvider` (`QMultichannelProvider(
+secureStorageAndroidOptions:)`, `null` = plugin defaults).
+
+Rules (9.x Android keeps options in one shared instance):
+
+- Never set `sharedPreferencesName` or `preferencesKeyPrefix` in widget code:
+  a non-empty value sticks for the host's later default calls (1.5.1
+  regression).
+- Never force `encryptedSharedPreferences` either way: an encrypted-mode call
+  moves every default-mode entry into the encrypted store (same file), so the
+  widget and the host must use the same mode. Only the host knows it, hence
+  the `secureStorageAndroidOptions` parameter.
+

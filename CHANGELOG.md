@@ -1,3 +1,11 @@
+## Unreleased
+
+- Add `QMultichannelProvider(secureStorageAndroidOptions: ...)`: the Android options the widget
+  uses for `flutter_secure_storage`. Apps that use `flutter_secure_storage` with non-default
+  Android options (e.g. `encryptedSharedPreferences: true`) should pass the same options. On
+  9.x, an app call in encrypted mode moved the widget's session out of the default store, so
+  the widget started a new chat every time. `null` (default) keeps the current behavior.
+
 ## 1.5.2
 
 - Fix (Android, regression in 1.5.1): after the widget opened, the host app's own
