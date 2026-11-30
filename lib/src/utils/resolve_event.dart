@@ -18,6 +18,12 @@ bool isResolveSystemEvent({
 }) {
   if (!isCustom) return false;
   if (payload?['type'] == resolveConversationPayloadType) return true;
+  // qiscus-sdk-api membungkus payload qismo-api: system event sampai ke
+  // client sebagai `{type: "custom", ..., payload: {type: ...}}`.
+  var inner = payload?['payload'];
+  if (inner is Map && inner['type'] == resolveConversationPayloadType) {
+    return true;
+  }
 
   var isSystem = senderName.toLowerCase() == 'system';
   return isSystem && text.toLowerCase().contains('as resolved');
