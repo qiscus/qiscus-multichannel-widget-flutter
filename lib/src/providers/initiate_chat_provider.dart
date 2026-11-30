@@ -83,7 +83,7 @@ InitiateChatFunction initiateChat(InitiateChatRef ref) {
 
     var roomId = int.parse(roomJson['room_id']);
     var isResolved = roomJson['is_resolved'] as bool?;
-    var isSessional = roomJson['is_sessional'] as bool?;
+    var isSessional = readIsSessional(json['data'] as Map<String, dynamic>);
 
     Map<String, dynamic>? properties;
     try {
@@ -116,7 +116,8 @@ InitiateChatFunction initiateChat(InitiateChatRef ref) {
     // (bukan diganti room dummy) supaya host app tahu initiateChat benar-benar
     // gagal dan bisa menampilkan error state yang sesuai, bukan chat kosong
     // yang terlihat seperti berhasil.
-    var roomData = await getChatRoomWithMessages(qiscus: qiscus, roomId: roomId);
+    var roomData =
+        await getChatRoomWithMessages(qiscus: qiscus, roomId: roomId);
     var room = roomData.room;
     var messages = roomData.messages;
 
@@ -147,7 +148,7 @@ InitiateChatFunction initiateChat(InitiateChatRef ref) {
 
     // Update providers
     ref.read(isResolvedProvider.notifier).state = isResolved ?? false;
-    ref.read(isSessionalProvider.notifier).state = isSessional ?? false;
+    ref.read(isSessionalProvider.notifier).state = isSessional;
     ref.read(roomStateProvider.notifier).state =
         QChatRoomWithMessages(room, messages);
     ref.read(appStateProvider.notifier).state = AppState.ready(
