@@ -32,6 +32,10 @@ class _QChatFormState extends ConsumerState<QChatForm> {
 
     var isResolved = ref.watch(isResolvedProvider);
     if (isResolved) {
+      // App sessional: room yang sudah resolved tidak boleh dipakai lagi,
+      // customer memulai sesi baru lewat initiateChat() (sama seperti widget
+      // Android "Start New Chat").
+      if (ref.watch(isSessionalProvider)) return _buildNewChatPanel();
       return Container();
     }
 
@@ -186,6 +190,67 @@ class _QChatFormState extends ConsumerState<QChatForm> {
           ),
         ),
       ],
+    );
+  }
+
+  bool _startingNewChat = false;
+
+  Future<void> _startNewChat() async {
+    if (_startingNewChat) return;
+    setState(() => _startingNewChat = true);
+    try {
+      // initiateChat() membuat room baru untuk app sessional dan meng-update
+      // isResolvedProvider dari respons server, sehingga form muncul lagi.
+      await ref.read(initiateChatProvider).call();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text('Failed to start a new chat')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _startingNewChat = false);
+    }
+  }
+
+  Widget _buildNewChatPanel() {
+    var theme = ref.watch(appThemeConfigProvider);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: theme.sendContainerBackgroundColor,
+        border: Border(
+          top: BorderSide(width: 1, color: "#e3e3e3".toColor()),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            key: const Key('qmc-new-chat-button'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.sendContainerColor,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            onPressed: _startingNewChat ? null : _startNewChat,
+            child: _startingNewChat
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Start New Chat'),
+          ),
+        ),
+      ),
     );
   }
 

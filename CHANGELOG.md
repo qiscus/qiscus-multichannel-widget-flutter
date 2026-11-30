@@ -1,3 +1,16 @@
+# Unreleased
+
+- Fix (sessional apps): when an agent resolves the room while the chat screen is open, the widget
+  now hides the message form and shows a **Start New Chat** button that calls `initiateChat()`,
+  the same as the Android and iOS widgets. Before, the resolved state was read only during
+  `initiateChat()`, so a message sent afterwards went into the old room and reopened it
+  instead of starting a new session. The resolve is detected from the system event
+  `payload.type == "resolve_conversation"` (agent, admin, supervisor and bulk resolve), with a
+  text fallback for system events without that payload. Non-sessional apps keep the form.
+- Fix: `is_sessional` is now read from the `initiate_chat` response (`data.is_sessional`); it was
+  read from `data.customer_room`, where the server does not send it, so it was always `false`.
+- `QMultichannel.isResolved` now also turns `true` on that realtime event (sessional apps only).
+
 ## 1.6.0
 
 - Add `QMultichannelProvider(secureStorageAndroidOptions: ...)`: the Android options the widget

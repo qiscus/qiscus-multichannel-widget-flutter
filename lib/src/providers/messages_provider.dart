@@ -8,6 +8,7 @@ class MessagesNotifier extends _$MessagesNotifier {
   List<QMessage> build() {
     ref.subscribe(messageReceivedProvider, (QMessage m) {
       _onMessageReceived(m);
+      _markResolvedIfNeeded(m);
     });
     ref.subscribe(messageDeliveredProvider, (QMessage m) {
       _onMessageStatus(m, QMessageStatus.delivered);
@@ -106,6 +107,29 @@ class MessagesNotifier extends _$MessagesNotifier {
     // jadi perbandingan status saja tidak cukup untuk memicu redraw.
     target.status = _maxStatus(target.status, status);
     state = [...state];
+  }
+
+  /// Room yang di-resolve saat layar chat masih terbuka: di app sessional,
+  /// form disembunyikan dan diganti tombol "Start New Chat" (lihat
+  /// [QChatForm]), sama seperti widget Android/iOS. Tanpa ini status resolved
+  /// hanya dibaca saat initiateChat(), sehingga pesan berikutnya masuk ke room
+  /// lama dan membukanya lagi, bukan membuat sesi baru.
+  void _markResolvedIfNeeded(QMessage message) {
+    var isEvent = isResolveSystemEvent(
+      isCustom: message.type == QMessageType.custom,
+      text: message.text,
+      senderName: message.sender.name,
+      payload: message.payload,
+    );
+    var shouldMark = shouldMarkRoomResolved(
+      isResolveEvent: isEvent,
+      isSessional: ref.read(isSessionalProvider),
+      messageRoomId: message.chatRoomId,
+      activeRoomId: ref.read(roomIdProvider).valueOrNull,
+    );
+    if (shouldMark) {
+      ref.read(isResolvedProvider.notifier).state = true;
+    }
   }
 
   void _onMessageReceived(QMessage message) {
