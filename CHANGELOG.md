@@ -1,4 +1,4 @@
-## Unreleased
+## 1.6.0
 
 - Add `QMultichannelProvider(secureStorageAndroidOptions: ...)`: the Android options the widget
   uses for `flutter_secure_storage`. Apps that use `flutter_secure_storage` with non-default
