@@ -1,7 +1,15 @@
 part of 'provider.dart';
 
+/// Opsi Android `flutter_secure_storage` dari
+/// `QMultichannelProvider(secureStorageAndroidOptions:)`. `null` (default) =
+/// opsi default plugin.
+final secureStorageAndroidOptionsProvider = StateProvider<AndroidOptions?>(
+  (_) => null,
+  name: 'secureStorageAndroidOptionsProvider',
+);
+
 @riverpod
-FlutterSecureStorage encSharedPreference(EncSharedPreferenceRef _) {
+FlutterSecureStorage encSharedPreference(EncSharedPreferenceRef ref) {
   // Upstream flutter_secure_storage (>=9.2.4 <11) dengan opsi default.
   //
   // JANGAN isi `sharedPreferencesName` / `preferencesKeyPrefix` di sini.
@@ -12,7 +20,16 @@ FlutterSecureStorage encSharedPreference(EncSharedPreferenceRef _) {
   // sendiri, semua panggilan host ikut pindah ke file widget (MTI #26050,
   // regresi 1.5.1). Key widget sudah unik (`Qiscus_Key:<appId>:...`), jadi
   // cukup berbagi file default dengan host.
-  return const FlutterSecureStorage();
+  //
+  // Mode penyimpanan (biasa vs `encryptedSharedPreferences`) HARUS sama
+  // dengan host: di 9.x setiap panggilan dengan `encryptedSharedPreferences:
+  // true` memindahkan semua key berprefix default dari mode biasa ke mode
+  // terenkripsi di file yang sama, sehingga sesi widget hilang kalau widget
+  // memakai mode biasa (MTI #26050). Karena itu host bisa memberikan opsi
+  // Android yang sama dengan app-nya lewat `secureStorageAndroidOptions`.
+  var androidOptions = ref.watch(secureStorageAndroidOptionsProvider);
+  if (androidOptions == null) return const FlutterSecureStorage();
+  return FlutterSecureStorage(aOptions: androidOptions);
 }
 
 class StorageKey {

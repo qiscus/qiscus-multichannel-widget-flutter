@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     hide Provider, ChangeNotifierProvider;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart'
+    show AndroidOptions;
 import 'package:qiscus_chat_sdk/qiscus_chat_sdk.dart' hide QAccount;
 
 import 'config/avatar_config.dart';
@@ -24,6 +26,7 @@ class QMultichannelProvider extends ConsumerStatefulWidget {
     this.baseUrl = 'https://multichannel.qiscus.com',
     this.sdkBaseUrl = 'https://api3.qiscus.com',
     this.shareLocation,
+    this.secureStorageAndroidOptions,
     //
     this.theme = const QAppTheme(),
     this.parentProviderContainer,
@@ -49,6 +52,20 @@ class QMultichannelProvider extends ConsumerStatefulWidget {
   /// Bila aktif, app perlu izin lokasi (Android) dan
   /// `NSLocationWhenInUseUsageDescription` (iOS).
   final QLocationMapConfig? shareLocation;
+
+  /// Android options for the `flutter_secure_storage` calls the widget makes
+  /// to keep its chat session. `null` (default) uses the plugin defaults.
+  ///
+  /// If your app also uses `flutter_secure_storage`, pass the same
+  /// [AndroidOptions] your app uses, e.g.
+  /// `AndroidOptions(encryptedSharedPreferences: true)`. On
+  /// `flutter_secure_storage` 9.x an app call with
+  /// `encryptedSharedPreferences: true` moves every default-mode entry into
+  /// the encrypted store, so a widget left on the default mode loses its
+  /// session and starts a new chat. Do not set a different
+  /// `sharedPreferencesName` or `preferencesKeyPrefix` than your app: on 9.x
+  /// they are shared by every caller in the app.
+  final AndroidOptions? secureStorageAndroidOptions;
   final void Function(String url)? onURLTapped;
   final ProviderContainer? parentProviderContainer;
 
@@ -79,6 +96,8 @@ class _QMultichannelProviderState extends ConsumerState<QMultichannelProvider> {
         ref.read(sdkBaseUrlProvider.notifier).state = widget.sdkBaseUrl;
         ref.read(locationMapConfigProvider.notifier).state =
             widget.shareLocation;
+        ref.read(secureStorageAndroidOptionsProvider.notifier).state =
+            widget.secureStorageAndroidOptions;
         ref.read(onURLTappedProvider.notifier).state = widget.onURLTapped;
       });
     }
@@ -104,6 +123,8 @@ class _QMultichannelProviderState extends ConsumerState<QMultichannelProvider> {
       baseUrlProvider.overrideWithValue(widget.baseUrl),
       sdkBaseUrlProvider.overrideWithValue(widget.sdkBaseUrl),
       locationMapConfigProvider.overrideWithValue(widget.shareLocation),
+      secureStorageAndroidOptionsProvider
+          .overrideWithValue(widget.secureStorageAndroidOptions),
       onURLTappedProvider.overrideWithValue(widget.onURLTapped),
     ];
   }
