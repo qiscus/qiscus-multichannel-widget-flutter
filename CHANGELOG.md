@@ -1,3 +1,15 @@
+## Unreleased
+
+- Fix (Android, regression in 1.5.1): after the widget opened, the host app's own
+  `flutter_secure_storage` calls with default options read and wrote the widget's preferences
+  file (`QiscusMultichannelSecureStorage`) until the app restarted, so the app's saved data
+  appeared missing. On 9.x the plugin keeps the file name in one shared instance and ignores an
+  empty name. The widget now uses the default options (its keys are already prefixed
+  `Qiscus_Key:`), so it no longer changes the file the host app uses.
+- Upgrade note (Android, from 1.5.1 only): the chat session saved by 1.5.1 is not carried over,
+  so the widget initiates the chat once more. Host data written by the app while 1.5.1 was
+  active may sit in `QiscusMultichannelSecureStorage`; the widget does not move it back.
+
 ## 1.5.1
 
 - Fix Android build failure (D8 `Type com.it_nomads.fluttersecurestorage... is defined multiple

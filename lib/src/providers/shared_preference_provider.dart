@@ -2,16 +2,17 @@ part of 'provider.dart';
 
 @riverpod
 FlutterSecureStorage encSharedPreference(EncSharedPreferenceRef _) {
-  // Upstream flutter_secure_storage (>=9.2.4 <11). Android memakai file prefs
-  // sendiri supaya tidak bercampur dengan data/opsi cipher secure storage
-  // milik host app (plugin yang sama). `sharedPreferencesName` ada di 9.x dan
-  // 10.x; `storageNamespace` penggantinya baru ada di 10.x.
-  return const FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      // ignore: deprecated_member_use
-      sharedPreferencesName: 'QiscusMultichannelSecureStorage',
-    ),
-  );
+  // Upstream flutter_secure_storage (>=9.2.4 <11) dengan opsi default.
+  //
+  // JANGAN isi `sharedPreferencesName` / `preferencesKeyPrefix` di sini.
+  // Di 9.x Android plugin hanya punya satu instance `FlutterSecureStorage`
+  // yang dipakai bersama host app, dan `ensureOptions()` hanya menimpa nama
+  // file/prefix kalau nilainya tidak kosong. Host app yang memakai opsi
+  // default mengirim string kosong, jadi setelah widget memakai nama file
+  // sendiri, semua panggilan host ikut pindah ke file widget (MTI #26050,
+  // regresi 1.5.1). Key widget sudah unik (`Qiscus_Key:<appId>:...`), jadi
+  // cukup berbagi file default dengan host.
+  return const FlutterSecureStorage();
 }
 
 class StorageKey {
