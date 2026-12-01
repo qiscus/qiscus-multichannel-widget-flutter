@@ -30,4 +30,6 @@ build/
 example/android/app/google-services.json
 example/ios/firebase_app_id_file.json
 example/ios/Runner/GoogleService-Info.plist
-example/lib/firebase_options.dart
+# example/lib/firebase_options.dart is tracked (example app config), so it is
+# not listed here: a tracked+ignored file triggers a `pub publish` warning.
+# .pubignore keeps it out of the published package.
