@@ -1,3 +1,13 @@
+## 1.6.2
+
+- Fix (non-sessional apps): the message form now stays visible when `initiateChat()` returns a
+  resolved room. In non-sessional apps the server returns the customer's existing room even after
+  an agent resolved it (`customer_room.is_resolved: true`), and the next message reopens that same
+  room. Since 1.0.x the widget replaced the form with an empty area in that case, so customers saw
+  the history but could not send a message to reopen the room. Sessional apps still show the
+  **Start New Chat** button. `QMultichannel.isResolved` is unchanged and still reports the
+  server's `is_resolved` value.
+
 ## 1.6.1
 
 - Fix (sessional apps): when an agent resolves the room while the chat screen is open, the widget
