@@ -8,6 +8,7 @@ import 'package:qiscus_chat_sdk/qiscus_chat_sdk.dart';
 import '../provider.dart';
 import '../providers/replied_message_provider.dart';
 import '../utils/colors.dart';
+import '../utils/resolve_event.dart';
 import 'location_picker_sheet.dart';
 
 class QChatForm extends ConsumerStatefulWidget {
@@ -30,14 +31,15 @@ class _QChatFormState extends ConsumerState<QChatForm> {
   Widget build(BuildContext context) {
     var files = ref.watch(uploadNotifierProvider);
 
-    var isResolved = ref.watch(isResolvedProvider);
-    if (isResolved) {
-      // App sessional: room yang sudah resolved tidak boleh dipakai lagi,
-      // customer memulai sesi baru lewat initiateChat() (sama seperti widget
-      // Android "Start New Chat").
-      if (ref.watch(isSessionalProvider)) return _buildNewChatPanel();
-      return Container();
-    }
+    // App sessional: room yang sudah resolved tidak boleh dipakai lagi,
+    // customer memulai sesi baru lewat initiateChat() (sama seperti widget
+    // Android "Start New Chat"). App non-sessional tetap memakai form: pesan
+    // berikutnya membuka ulang room yang sama.
+    var hideForm = shouldHideChatForm(
+      isResolved: ref.watch(isResolvedProvider),
+      isSessional: ref.watch(isSessionalProvider),
+    );
+    if (hideForm) return _buildNewChatPanel();
 
     var theme = ref.watch(appThemeConfigProvider);
     var replyBgColor = theme.replyBackgroundColor;

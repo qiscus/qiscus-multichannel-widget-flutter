@@ -61,3 +61,16 @@ bool shouldMarkRoomResolved({
       activeRoomId != null &&
       messageRoomId == activeRoomId;
 }
+
+/// Apakah form pesan (`QChatForm`) diganti panel "Start New Chat".
+///
+/// Hanya untuk room resolved di app sessional: customer harus memulai sesi
+/// baru lewat initiateChat(). Di app non-sessional, initiate_chat memang
+/// mengembalikan room lama yang resolved (`is_resolved: true`) dan pesan
+/// berikutnya membuka ulang room itu, jadi form tetap tampil.
+bool shouldHideChatForm({
+  required bool isResolved,
+  required bool isSessional,
+}) {
+  return isResolved && isSessional;
+}
