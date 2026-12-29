@@ -1,3 +1,11 @@
+## 1.7.0
+
+- Upgrade `qiscus_chat_sdk` to `^2.4.0` (was `^2.1.1`). The SDK now picks its realtime transport
+  from `/sdk/config` (`mqtt`, `both` or `phoenix` through qismo-realtime); apps whose server does
+  not return `realtime_transport` keep MQTT as before. No widget API change. The SDK no longer
+  depends on `pretty_dio_logger` and redacts tokens from its debug logs. See the
+  [qiscus_chat_sdk 2.4.0 changelog](https://pub.dev/packages/qiscus_chat_sdk/changelog#240).
+
 ## 1.6.2
 
 - Fix (non-sessional apps): the message form now stays visible when `initiateChat()` returns a

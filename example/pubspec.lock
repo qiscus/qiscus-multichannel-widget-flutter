@@ -720,14 +720,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.5.4"
-  pretty_dio_logger:
-    dependency: transitive
-    description:
-      name: pretty_dio_logger
-      sha256: "36f2101299786d567869493e2f5731de61ce130faa14679473b26905a92b6407"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
   proj4dart:
     dependency: transitive
     description:
@@ -740,17 +732,17 @@ packages:
     dependency: transitive
     description:
       name: qiscus_chat_sdk
-      sha256: "4040e91eecfa72a04ca50207343804b48637fd506d97d2687f4c42db3a68bd13"
+      sha256: "64035ca82dc1b0e22e89584fa29fd7bd8c2694966cad6c855d07df959198b64c"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.7"
+    version: "2.4.0"
   qiscus_multichannel_widget:
     dependency: "direct main"
     description:
       path: ".."
       relative: true
     source: path
-    version: "1.5.0"
+    version: "1.7.0"
   riverpod:
     dependency: transitive
     description:
